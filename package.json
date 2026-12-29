@@ -37,5 +37,8 @@
     "tsx": "^4.23.15",
     "typescript": "^6.0.3"
   },
-  "type": "module"
+  "type": "module",
+  "overrides": {
+    "postcss": "^8.5.23"
+  }
 }
