@@ -388,7 +388,7 @@ export default function PortfolioForm() {
             </Field>
             <Field label="수강학년">
               <Checks
-                options={["1학년", "2학년", "3학년", "4학년"]}
+                options={["1학년", "2학년", "3학년", "4학년", "5학년", "6학년"]}
                 value={data.grades}
                 onToggle={(v) => up("grades", toggle(data.grades, v as never))}
               />

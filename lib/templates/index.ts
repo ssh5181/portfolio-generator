@@ -27,7 +27,7 @@ export type AttachmentKey = (typeof ATTACHMENT_KEYS)[number];
 
 export interface PortfolioData {
   courseType: ("전공필수" | "전공선택" | "교양")[];
-  grades: ("1학년" | "2학년" | "3학년" | "4학년")[];
+  grades: ("1학년" | "2학년" | "3학년" | "4학년" | "5학년" | "6학년")[];
   operation: { type: "단독운영" | "코티칭" | "팀티칭"; count?: number };
   split: { yes: boolean; count?: number };
   department: string;
