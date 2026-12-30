@@ -27,7 +27,7 @@ export type AttachmentKey = (typeof ATTACHMENT_KEYS)[number];
 
 export interface PortfolioData {
   courseType: ("전공필수" | "전공선택" | "교양")[];
-  grades: ("1학년" | "2학년" | "3학년" | "4학년")[];
+  grades: ("1학년" | "2학년" | "3학년" | "4학년" | "5학년" | "6학년")[];
   operation: { type: "단독운영" | "코티칭" | "팀티칭"; count?: number };
   split: { yes: boolean; count?: number };
   department: string;
@@ -164,7 +164,7 @@ export const TEMPLATES: Record<TemplateId, TemplateConfig> = {
 };
 
 export interface FillOptions {
-  /** remove the grey "※ 작성 지침" lines under attachment headings (default true) */
+  /** remove the grey "※ 작성 지침" lines under attachment headings that have files, and always under 수업활동사진 (default true) */
   removeGuides?: boolean;
 }
 
@@ -263,7 +263,8 @@ export async function fillPortfolio(
     const images = data.attachments[k] ?? [];
     const anchorIdx = idx + guides.length;
     doc.insertImagesAfter(anchorIdx, images, k === "photos" ? { widthRatio: 0.49 } : {});
-    if ((opts.removeGuides ?? true) && images.length) guides.forEach((g) => doc.removeParagraph(g));
+    // photos are optional: drop their guide lines even when none are attached
+    if ((opts.removeGuides ?? true) && (images.length || k === "photos")) guides.forEach((g) => doc.removeParagraph(g));
   }
 
   // remove the template's padding lines; Ⅲ always starts on a new page instead

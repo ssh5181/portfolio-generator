@@ -9,7 +9,7 @@ const img = (f: string) => ({ data: new Uint8Array(readFileSync(join("samples/im
 
 const data: PortfolioData = {
   courseType: ["전공선택"],
-  grades: ["2학년", "3학년"],
+  grades: ["2학년", "5학년", "6학년"],
   operation: { type: "코티칭", count: 2 },
   split: { yes: true, count: 2 },
   department: "컴퓨터공학과",
