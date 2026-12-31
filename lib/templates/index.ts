@@ -164,7 +164,7 @@ export const TEMPLATES: Record<TemplateId, TemplateConfig> = {
 };
 
 export interface FillOptions {
-  /** remove the grey "※ 작성 지침" lines under attachment headings that have files, and always under 수업활동사진 (default true) */
+  /** remove the template's grey italic guide texts ("※ 작성 지침" etc.) everywhere (default true) */
   removeGuides?: boolean;
 }
 
@@ -263,19 +263,20 @@ export async function fillPortfolio(
     const images = data.attachments[k] ?? [];
     const anchorIdx = idx + guides.length;
     doc.insertImagesAfter(anchorIdx, images, k === "photos" ? { widthRatio: 0.49 } : {});
-    // photos are optional: drop their guide lines even when none are attached
-    if ((opts.removeGuides ?? true) && (images.length || k === "photos")) guides.forEach((g) => doc.removeParagraph(g));
   }
-
-  // remove the template's padding lines; Ⅲ always starts on a new page instead
-  doc.collapseBlankParagraphs(1);
-  doc.setPageBreakBefore(doc.bodyParagraphs()[doc.findHeading("Ⅲ. 수업성찰")]);
 
   // Ⅲ. 수업성찰
   const refl = doc.tableWith("교육의 성과");
   for (const [k, label] of Object.entries(cfg.reflectionLabels) as [ReflectionKey, string][]) {
     set(label, data.reflection[k], refl, true);
   }
+
+  // after all cells are filled, so only unanswered cells still hold guide texts
+  if (opts.removeGuides ?? true) doc.removeGuideTexts();
+
+  // remove the template's padding lines; Ⅲ always starts on a new page instead
+  doc.collapseBlankParagraphs(1);
+  doc.setPageBreakBefore(doc.bodyParagraphs()[doc.findHeading("Ⅲ. 수업성찰")]);
 
   return doc.save();
 }

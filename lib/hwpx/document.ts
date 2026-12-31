@@ -362,6 +362,35 @@ export class HwpxDocument {
     return out;
   }
 
+  /** Guide text is grey AND italic; the coloured title "(IC-PjBL)" is not italic. */
+  private isGuideText(id: string): boolean {
+    return this.isGuideCharPr(id) && (this.charPrEl(id)?.getElementsByTagName("hh:italic").length ?? 0) > 0;
+  }
+
+  /**
+   * Remove every remaining guide text in the document: "※ 작성 지침" lines, notes beside
+   * headings and hints in cells left empty. Paragraphs that become empty are dropped, except
+   * the last one of a cell (required), which is switched to body text style.
+   */
+  removeGuideTexts(): void {
+    for (const p of this.sections.flatMap((s) => descendants(s.doc, "p"))) {
+      const guides = children(p, "run").filter(
+        (r) => children(r, "t").length && this.isGuideText(r.getAttribute("charPrIDRef")!),
+      );
+      if (!guides.length) continue;
+      for (const r of guides) for (const t of children(r, "t")) r.removeChild(t);
+      for (const ls of children(p, "linesegarray")) p.removeChild(ls);
+      if (!this.isBlank(p)) continue;
+      const parent = p.parentNode as El;
+      if (parent.localName !== "subList" || children(parent, "p").length > 1) {
+        this.removeParagraph(p);
+      } else {
+        const charPr = this.bodyCharPr(parent.parentNode as El);
+        for (const r of guides) r.setAttribute("charPrIDRef", charPr);
+      }
+    }
+  }
+
   // ---------- images ----------
 
   private textWidth(): number {
@@ -547,6 +576,9 @@ export class HwpxDocument {
   // ---------- output ----------
 
   async save(): Promise<Uint8Array> {
+    // Removed lines and added rows shift everything below, so cached line positions are stale.
+    // Cell contents keep theirs: positions there are relative to the cell.
+    for (const p of this.bodyParagraphs()) for (const ls of children(p, "linesegarray")) p.removeChild(ls);
     const ser = new XMLSerializer();
     for (const s of this.sections) this.zip.file(s.path, ser.serializeToString(s.doc));
     this.zip.file(CONTENT_HPF, ser.serializeToString(this.hpf));
